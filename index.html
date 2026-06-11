@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consumo de Servicio Web</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f4f9; color: #333; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        h1 { color: #0056b3; }
+        .btn { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-right: 10px; text-decoration: none; display: inline-block; }
+        .btn-api { background-color: #28a745; color: white; }
+        .btn-xml { background-color: #17a2b8; color: white; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #007bff; color: white; }
+        tr:nth-child(even) { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Panel de Control de Inventario</h1>
+    <p>Interactúa con los servicios del servidor utilizando los siguientes botones:</p>
+    
+    <a href="reporte.php" target="_blank" class="btn btn-xml">Ver Reporte XML</a>
+    
+    <button id="cargarProductos" class="btn btn-api">Consumir Servicio Web (JSON)</button>
+
+    <table id="tablaProductos" style="display: none;">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre del Producto</th>
+                <th>Precio</th>
+                <th>Categoría</th>
+            </tr>
+        </thead>
+        <tbody id="cuerpoTabla">
+            </tbody>
+    </table>
+</div>
+
+<script>
+    // Escuchar el evento click del botón de la API
+    document.getElementById('cargarProductos').addEventListener('click', function() {
+        
+        // Fetch realiza el intercambio asíncrono de información con el servidor
+        fetch('api.php')
+            .then(respuesta => respuesta.json()) // Convierte la respuesta del servidor a objeto JS
+            .then(datos => {
+                const cuerpoTabla = document.getElementById('cuerpoTabla');
+                cuerpoTabla.innerHTML = ''; // Limpiar la tabla antes de rellenar
+
+                // Recorrer los objetos devueltos por el servicio web
+                datos.forEach(producto => {
+                    const fila = `
+                        <tr>
+                            <td>${producto.id}</td>
+                            <td>${producto.nombre}</td>
+                            <td>$${producto.precio}</td>
+                            <td>${producto.categoria}</td>
+                        </tr>
+                    `;
+                    cuerpoTabla.innerHTML += fila;
+                });
+
+                // Hacer visible la tabla
+                document.getElementById('tablaProductos').style.display = 'table';
+            })
+            .catch(error => {
+                console.error('Error al conectar con el servicio web:', error);
+                alert('No se pudo conectar con el Servicio Web.');
+            });
+    });
+</script>
+
+</body>
+</html>
